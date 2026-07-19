@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hisham Bai — Security &amp; Forensic Computing</title>
+<style>
+  :root{
+    --bg: #0c0f0d;
+    --panel: #121613;
+    --line: #263028;
+    --amber: #ffb000;
+    --amber-dim: #b57e00;
+    --blue: #5fb3ff;
+    --text: #d9e0da;
+    --muted: #7c8a80;
+    --crit: #ff5d5d;
+    --med: #ffb000;
+    --low: #5fb3ff;
+    --mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,176,0,0.06), transparent),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--mono);
+    line-height:1.6;
+  }
+  a{ color:var(--amber); }
+  ::selection{ background:var(--amber); color:#0c0f0d; }
+
+  .wrap{ max-width:880px; margin:0 auto; padding:0 24px; }
+
+  /* ---- topbar ---- */
+  .topbar{
+    position:sticky; top:0; z-index:10;
+    background:rgba(12,15,13,0.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:52px; font-size:13px;
+  }
+  .prompt{ color:var(--muted); }
+  .prompt b{ color:var(--amber); font-weight:600; }
+  .topnav{ display:flex; gap:18px; }
+  .topnav a{ color:var(--muted); text-decoration:none; }
+  .topnav a:hover{ color:var(--amber); }
+
+  /* ---- hero / terminal ---- */
+  .hero{ padding:64px 0 40px; }
+  .term{
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--panel);
+    overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,176,0,0.03), 0 20px 60px -20px rgba(0,0,0,0.7);
+  }
+  .term-head{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    font-size:12px; color:var(--muted);
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; background:#3a423c; }
+  .term-head span.title{ margin-left:6px; }
+  .term-body{ padding:22px 20px 26px; font-size:14px; min-height:190px; }
+  .line{ white-space:pre-wrap; }
+  .out{ color:var(--muted); }
+  .accent{ color:var(--amber); }
+  .accent2{ color:var(--blue); }
+  .cursor{
+    display:inline-block; width:8px; height:16px;
+    background:var(--amber); vertical-align:-3px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .tagline{ color:var(--muted); font-size:14px; margin-top:18px; max-width:60ch; }
+
+  /* ---- section labels ---- */
+  .section{ padding:44px 0; border-top:1px solid var(--line); }
+  .section-label{
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  /* ---- log entries (projects) ---- */
+  .log{ display:flex; flex-direction:column; gap:14px; }
+  .entry{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--panel);
+    padding:16px 18px;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .entry:hover{ border-color:var(--amber-dim); transform:translateX(2px); }
+  .entry-top{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:10px;
+    font-size:12px; color:var(--muted); margin-bottom:8px;
+  }
+  .sev{
+    font-size:11px; padding:2px 7px; border-radius:3px;
+    border:1px solid currentColor; letter-spacing:.04em;
+  }
+  .sev.high{ color:var(--crit); }
+  .sev.med{ color:var(--med); }
+  .sev.low{ color:var(--low); }
+  .entry-title{ font-size:16px; color:var(--text); font-weight:600; margin:2px 0 6px; }
+  .entry-title a{ color:inherit; text-decoration:none; }
+  .entry-title a:hover{ color:var(--amber); }
+  .entry-desc{ color:var(--muted); font-size:13.5px; margin-bottom:10px; }
+  .tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tag{
+    font-size:11px; color:var(--blue); background:rgba(95,179,255,0.08);
+    border:1px solid rgba(95,179,255,0.25); padding:2px 8px; border-radius:3px;
+  }
+  .entry-link{
+    display:inline-block; margin-top:12px; font-size:12.5px; color:var(--amber);
+    text-decoration:none; border-bottom:1px dashed var(--amber-dim);
+  }
+  .entry-link:hover{ border-bottom-style:solid; }
+
+  /* ---- about / stack ---- */
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
+  .stacklist{ list-style:none; padding:0; margin:0; font-size:13.5px; color:var(--muted); }
+  .stacklist li{ padding:4px 0; border-bottom:1px dotted var(--line); }
+  .stacklist li b{ color:var(--text); font-weight:500; }
+
+  /* ---- footer ---- */
+  footer{ border-top:1px solid var(--line); padding:28px 0 40px; }
+  footer .wrap{
+    display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between;
+    align-items:center; font-size:12.5px; color:var(--muted);
+  }
+  footer a{ color:var(--muted); text-decoration:none; margin-right:16px; }
+  footer a:hover{ color:var(--amber); }
+
+  @media (prefers-reduced-motion: reduce){
+    .cursor{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="wrap">
+      <div class="prompt">h1shtr<span style="color:var(--muted)">@</span><b>portfolio</b><span style="color:var(--muted)">:~$</span></div>
+      <nav class="topnav">
+        <a href="#log">projects</a>
+        <a href="#about">about</a>
+        <a href="https://github.com/h1shtr" target="_blank" rel="noopener">github</a>
+      </nav>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="term">
+        <div class="term-head">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <span class="title">hisham@forensic-computing — bash</span>
+        </div>
+        <div class="term-body" id="termBody">
+          <div class="line"><span class="accent2">$</span> whoami</div>
+          <div class="line out">Hisham Bai — Forensic Computing &amp; Cyber Security student</div>
+          <div class="line" style="margin-top:10px"><span class="accent2">$</span> cat interests.log</div>
+          <div class="line out">host intrusion detection · privilege escalation · secure-by-design</div>
+          <div class="line" style="margin-top:10px"><span class="accent2">$</span> ls projects/<span class="cursor"></span></div>
+        </div>
+      </div>
+      <p class="tagline">A running log of coursework and lab work from my Forensic Computing &amp; Cyber Security degree — building attack chains, defending against them, and writing up what actually held.</p>
+    </div>
+  </header>
+
+  <section class="section" id="log">
+    <div class="wrap">
+      <div class="section-label">// incident_log — projects</div>
+      <div class="log">
+
+        <article class="entry">
+          <div class="entry-top">
+            <span class="sev high">SEV: HIGH</span>
+            <span>OS SECURITY LAB</span>
+          </div>
+          <div class="entry-title"><a href="https://github.com/h1shtr/honeypot-os-security" target="_blank" rel="noopener">Linux Honeypot with Multi-Tool Intrusion Monitoring</a></div>
+          <div class="entry-desc">Deliberately weakened Ubuntu VM instrumented with OSSEC, auditd, Suricata, ClamAV, and Falco, plus a custom Telegram alert bot that fires on every SSH login and records full session transcripts for forensic replay.</div>
+          <div class="tags">
+            <span class="tag">OSSEC</span><span class="tag">auditd</span><span class="tag">Suricata</span>
+            <span class="tag">ClamAV</span><span class="tag">Falco</span><span class="tag">bash</span>
+          </div>
+          <a class="entry-link" href="https://github.com/h1shtr/honeypot-os-security" target="_blank" rel="noopener">view repo →</a>
+        </article>
+
+        <article class="entry">
+          <div class="entry-top">
+            <span class="sev high">SEV: HIGH</span>
+            <span>DEFENSE MECHANISMS LAB</span>
+          </div>
+          <div class="entry-title"><a href="https://github.com/h1shtr/privilege-escalation-lab" target="_blank" rel="noopener">Linux Privilege Escalation — Detected via OSSEC</a></div>
+          <div class="entry-desc">Full attack chain from a PHP command-injection foothold through DirtyPipe and SUID-misconfiguration escalation to root, with OSSEC configured to catch every stage along the way.</div>
+          <div class="tags">
+            <span class="tag">DirtyPipe</span><span class="tag">SUID abuse</span><span class="tag">OSSEC</span>
+            <span class="tag">PHP</span><span class="tag">John the Ripper</span>
+          </div>
+          <a class="entry-link" href="https://github.com/h1shtr/privilege-escalation-lab" target="_blank" rel="noopener">view repo →</a>
+        </article>
+
+        <article class="entry">
+          <div class="entry-top">
+            <span class="sev med">SEV: MEDIUM</span>
+            <span>SOFTWARE SECURITY</span>
+          </div>
+          <div class="entry-title"><a href="https://github.com/h1shtr/alumni-networking-app-security-design" target="_blank" rel="noopener">Alumni Networking App — Secure-by-Design Case Study</a></div>
+          <div class="entry-desc">Threat model and architecture for a mentorship-matching platform: STRIDE threat identification, DREAD risk scoring, and a control set mapped back to each threat, built into the design from day one.</div>
+          <div class="tags">
+            <span class="tag">STRIDE</span><span class="tag">DREAD</span><span class="tag">RBAC</span>
+            <span class="tag">threat modeling</span>
+          </div>
+          <a class="entry-link" href="https://github.com/h1shtr/alumni-networking-app-security-design" target="_blank" rel="noopener">view repo →</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-label">// about</div>
+      <div class="grid2">
+        <div>
+          <p style="color:var(--muted); font-size:13.5px;">
+            Studying Forensic Computing &amp; Cyber Security at the University of Prince Mugrin.
+            My coursework leans toward the defensive side — detection, monitoring, and
+            incident response — but I build the offensive half too, because you can't
+            detect what you don't understand.
+          </p>
+        </div>
+        <div>
+          <ul class="stacklist">
+            <li><b>Detection / monitoring:</b> OSSEC, auditd, Falco, Suricata, Lynis</li>
+            <li><b>Offense / labs:</b> privilege escalation, command injection, exploit dev basics</li>
+            <li><b>Design:</b> STRIDE, DREAD, secure SDLC, RBAC</li>
+            <li><b>Scripting:</b> bash, PHP, basic automation/alerting</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div>© <span id="year"></span> Hisham Bai</div>
+      <div>
+        <a href="https://github.com/h1shtr" target="_blank" rel="noopener">github.com/h1shtr</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
